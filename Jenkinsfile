@@ -6,6 +6,11 @@ pipeline {
         jdk 'JDK21'
     }
 
+    environment {
+        TOMCAT_HOST = 'REPLACE_WITH_TOMCAT_PRIVATE_IP'
+        TOMCAT_CONTEXT_PATH = '/java-webapp'
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -31,7 +36,7 @@ pipeline {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'tomcat-creds', usernameVariable: 'TC_USER', passwordVariable: 'TC_PASS')]) {
                     sh '''
-                        curl -s -u "$TC_USER:$TC_PASS" --upload-file app/target/java-webapp.war "http://172.31.38.181:8080/manager/text/deploy?path=/java-webapp&update=true"
+                        curl -s -u "$TC_USER:$TC_PASS" --upload-file app/target/java-webapp.war "http://${TOMCAT_HOST}:8080/manager/text/deploy?path=${TOMCAT_CONTEXT_PATH}&update=true"
                     '''
                 }
             }
